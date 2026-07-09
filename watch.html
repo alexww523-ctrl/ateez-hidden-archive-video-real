@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATEEZ Demo Video</title>
+  <style>
+    body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+    .top{position:fixed;top:0;left:0;right:0;z-index:2;padding:14px 18px;background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent);display:flex;justify-content:space-between;gap:12px;align-items:center;}
+    .brand{font-size:12px;font-weight:900;letter-spacing:.16em;color:#f3f036;text-transform:uppercase;}
+    a{color:#fff;text-decoration:none;font-size:13px;}
+    .player{height:100vh;width:100vw;display:grid;place-items:center;background:#000;}
+    video{width:100%;height:100%;object-fit:contain;background:#000;}
+  </style>
+</head>
+<body>
+  <div class="top"><div class="brand">ATEEZ Hidden Archive</div><a href="/">View meter</a></div>
+  <div class="player"><video src="/assets/ateez-demo-video.mp4" controls playsinline autoplay></video></div>
+</body>
+</html>

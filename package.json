@@ -1,0 +1,9 @@
+{
+  "name": "ateez-hidden-archive-demo-v6",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0",
+    "qrcode": "^1.5.4"
+  }
+}

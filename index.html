@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATEEZ Hidden Archive Demo</title>
+  <style>
+    :root { --yellow:#f3f036; --black:#050505; --muted:#777; --line:#202020; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#111; color:#fff; }
+    .wrap { max-width:980px; margin:0 auto; padding:28px 18px 50px; }
+    .hero { border:2px solid rgba(255,255,255,.2); border-radius:28px; padding:30px; background:radial-gradient(circle at 30% 15%, rgba(243,240,54,.28), transparent 36%), linear-gradient(135deg,#171717,#050505); box-shadow:0 24px 80px rgba(0,0,0,.35); }
+    .eyebrow { color:var(--yellow); font-size:13px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { margin:10px 0 10px; font-size:clamp(38px,8vw,88px); line-height:.92; letter-spacing:-.06em; text-transform:uppercase; }
+    .sub { max-width:720px; color:#ddd; font-size:18px; line-height:1.55; }
+    .panel { margin-top:20px; display:grid; grid-template-columns:1.2fr .8fr; gap:16px; }
+    .card { border:1px solid rgba(255,255,255,.14); border-radius:22px; padding:20px; background:rgba(255,255,255,.055); backdrop-filter: blur(10px); }
+    .meterTop { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; }
+    .count { font-size:46px; font-weight:900; letter-spacing:-.04em; }
+    .label { color:#aaa; font-size:13px; text-transform:uppercase; letter-spacing:.1em; }
+    .bar { margin-top:14px; height:18px; border-radius:100px; background:#2a2a2a; overflow:hidden; border:1px solid rgba(255,255,255,.12); }
+    .fill { height:100%; width:0%; border-radius:inherit; background:var(--yellow); transition:width .45s ease; }
+    .next { margin-top:14px; font-size:15px; color:#ddd; }
+    .goals { display:grid; gap:10px; margin-top:12px; }
+    .goal { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.06); color:#ddd; }
+    .goal.unlocked { background:rgba(243,240,54,.15); color:#fff; border:1px solid rgba(243,240,54,.32); }
+    .badge { font-size:12px; font-weight:800; color:#111; background:var(--yellow); padding:6px 10px; border-radius:999px; white-space:nowrap; }
+    a.button, button.button { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; border:0; border-radius:16px; padding:15px 18px; margin-top:10px; background:var(--yellow); color:#111; font-weight:900; text-decoration:none; font-size:15px; cursor:pointer; }
+    a.secondary { background:#fff; }
+    .small { color:#aaa; font-size:13px; line-height:1.5; }
+    @media (max-width:800px){ .panel{grid-template-columns:1fr;} .hero{padding:22px;} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">ATEEZ Hidden Archive</div>
+      <h1>Pull. Scan. Watch.</h1>
+      <p class="sub">QR 코드를 리딤하면 등록 카운트가 올라가고, 바로 테스트 영상이 재생되는 데모입니다. GitHub + Netlify 배포 시 여러 기기에서 같은 카운트를 공유합니다.</p>
+      <div class="panel">
+        <div class="card">
+          <div class="meterTop">
+            <div>
+              <div class="label">Registered scans</div>
+              <div class="count" id="total">-</div>
+            </div>
+            <div class="badge" id="percent">0%</div>
+          </div>
+          <div class="bar"><div class="fill" id="fill"></div></div>
+          <div class="next" id="next">Loading unlock meter...</div>
+          <div class="goals" id="goals"></div>
+        </div>
+        <div class="card">
+          <div class="label">Demo test</div>
+          <h2 style="margin:8px 0 8px; font-size:28px;">QR 테스트</h2>
+          <p class="small">아래 버튼으로 QR을 만들고, 휴대폰 카메라로 찍어 리딤 플로우를 확인해보세요. 같은 코드는 한 번만 카운트됩니다.</p>
+          <a class="button" href="/qr?code=ATZ-DEMO-200">Create test QR</a>
+          <a class="button secondary" href="/redeem?code=ATZ-DEMO-200">Redeem test code</a>
+          <a class="button secondary" href="/watch">Watch demo video only</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    function renderStatus(data){
+      const total = data.total || 0;
+      const next = data.nextGoal || (data.goals && data.goals[data.goals.length - 1]);
+      const currentThreshold = next ? next.threshold : (data.goals?.at(-1)?.threshold || 50);
+      const pct = Math.min(100, Math.round((total / currentThreshold) * 100));
+      document.getElementById('total').textContent = total.toLocaleString();
+      document.getElementById('percent').textContent = pct + '%';
+      document.getElementById('fill').style.width = pct + '%';
+      document.getElementById('next').textContent = data.nextGoal
+        ? `Next unlock: ${data.nextGoal.title} at ${data.nextGoal.threshold.toLocaleString()} scans`
+        : 'All demo rewards unlocked.';
+      document.getElementById('goals').innerHTML = (data.goals || []).map(goal => {
+        const unlocked = total >= goal.threshold;
+        return `<div class="goal ${unlocked ? 'unlocked' : ''}"><span>${goal.title}</span><strong>${unlocked ? 'UNLOCKED' : goal.threshold.toLocaleString()}</strong></div>`;
+      }).join('');
+    }
+    async function load(){
+      try {
+        const res = await fetch('/.netlify/functions/status', { cache:'no-store' });
+        if(!res.ok) throw new Error('status failed');
+        renderStatus(await res.json());
+      } catch(e) {
+        const total = Number(localStorage.getItem('ateez_demo_total') || 0);
+        renderStatus({ total, goals:[{threshold:5,title:'Hidden Photo Set 01'},{threshold:10,title:'Behind Clip 01'},{threshold:25,title:'Member Message'},{threshold:50,title:'8 Makes 1 Team Special'}], nextGoal:[{threshold:5,title:'Hidden Photo Set 01'},{threshold:10,title:'Behind Clip 01'},{threshold:25,title:'Member Message'},{threshold:50,title:'8 Makes 1 Team Special'}].find(g=>total<g.threshold) });
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
